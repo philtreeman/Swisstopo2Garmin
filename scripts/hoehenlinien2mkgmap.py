@@ -120,7 +120,7 @@ class Untergrund:
     # (Schluessel im npz, Tag untergrund=...)
     ORDER = (("gletscher", "gletscher"), ("fels", "fels"), ("fels_b", "fels"))
 
-    def __init__(self, npz, region=None, bloecke=True, glaettung=(15.0, 7.0, 5000.0), min_stueck=30.0, hang=None, steil=(40, 60, 60, 999), steil_luecke=30.0, steil_rest=50.0):
+    def __init__(self, npz, region=None, bloecke=True, glaettung=(15.0, 7.0, 5000.0), min_stueck=30.0, hang=None, steil=(60, 999, 999, 999), steil_luecke=30.0, steil_rest=50.0):
         """glaettung = (d, simplify, Mindestflaeche) in m / m^2 fuer Fels; d = 0: ungeglaettet. min_stueck: Linienstuecke darunter erben den Untergrund der Nachbarn"""
         self.d, self.simp, self.minfl = glaettung
         self.min_stueck = min_stueck
@@ -206,7 +206,7 @@ class Untergrund:
     stat_braun = False
 
     def schwelle(self, lv, interval):
-        # steil = (nur-10-m-Zwischenlinie, Vielfaches von 20 m, 50 m, 100 m); 100-m-Linien: 999 = nie entfernen
+        # steil = (nur-10-m-Zwischenlinie, Vielfaches von 20 m, 50 m, 100 m); 999 = nie entfernen
         if lv % 100 == 0:
             return self.steil[3]
         if lv % 50 == 0 and interval <= 10:
@@ -226,7 +226,7 @@ class Untergrund:
         return float(np.sum(np.diff(d) * (sl[:-1] > thr)))
 
     def ausduennen(self, g, lv, interval):
-        """Fels: Teilstuecke mit Hangneigung > Schwelle (siehe schwelle(); 100-m-Linien nie) entfernen; Luecken unter steil_luecke
+        """Fels: Teilstuecke mit Hangneigung > Schwelle (siehe schwelle(); 999 = nie) entfernen; Luecken unter steil_luecke
         zwischen steilen Stuecken werden mit entfernt (Hysterese), uebrig bleibende Reststuecke unter steil_rest ebenfalls."""
         L = g.length
         self.stat["fels"] += L
@@ -291,7 +291,7 @@ def main():
     a.add_argument("--fels-minflaeche", type=float, default=5000.0, help="Felsinseln und -loecher unter dieser Flaeche (m2) fallen weg")
     a.add_argument("--min-stueck", type=float, default=30.0, help="Linienstuecke darunter (m) erben den Untergrund der Nachbarn")
     a.add_argument("--hgt", help="Ordner mit 1\"-HGT-Kacheln (make_dem_hgt.py): Hoehenlinien auf steilem Fels weglassen")
-    a.add_argument("--steil", default="40,60,60,999", help="Schwellen Hangneigung in Grad auf Fels: reine 10-m-Zwischenlinien, Vielfache von 20 m (Intervall-Typ), 50-m-Linien, 100-m-Linien (999 = nie entfernen)")
+    a.add_argument("--steil", default="60,999,999,999", help="Schwellen Hangneigung in Grad auf Fels: reine 10-m-Zwischenlinien, Vielfache von 20 m (Intervall-Typ), 50-m-Linien, 100-m-Linien (999 = nie entfernen)")
     a.add_argument("--steil-luecke", type=float, default=30.0, help="Luecken (m) zwischen steilen Abschnitten schliessen")
     a.add_argument("--steil-rest", type=float, default=50.0, help="Reststuecke (m) unter diesem Wert entfernen")
     a.add_argument("--stat-braun", action="store_true", help="Statistik: Laenge steiler braunen Linien (nur Messung)")
