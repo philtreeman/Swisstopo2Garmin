@@ -8,7 +8,8 @@ include "inc/polygons_fenix";
 else
 include "inc/polygons_edge";
 end
-# Gletscher und Schneefeld: weiss (die Zeichenerklaerung zeigt weisse Flaeche mit blauen Linien)
+# Gletscher und Schneefeld/Toteis: einfarbig hellblau #E3F3FD (heller als Seen; Nutzerwunsch 2026-12-01, die Zeichenerklaerung zeigt
+# weisse Flaeche mit blauen Linien, das Strichmuster stoerte am Edge 1040)
 tlm_layer=bb & (tlm_type=Gletscher | tlm_type='Schneefeld Toteis') [0x10e00 resolution 20]
 # Wald: nur «Wald» ist Flaeche; Wald offen und Gebueschwald sind Punktmuster (siehe inc/polygons_*), Gehoelzflaeche/Hecke Punkte
 tlm_layer=bb & tlm_type=Wald [0x50 resolution 20]

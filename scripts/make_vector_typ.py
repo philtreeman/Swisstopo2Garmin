@@ -144,8 +144,9 @@ def punkt(t, name, art, farben, font=None, farbe=None):
     return f'[_point]\nType={t}\nString1=0x04,{name}\n{fnt}DayXpm="{len(art[0])} {len(art)} {len(keys)} 1"\n{tab}\n{rows}\n[end]\n'
 
 
-def text_punkt(t, name, font, farbe="#000000"):
-    return punkt(t, name, ["..", ".."], {"k": farbe}, font, farbe)
+def text_punkt(t, name, font, farbe="#000000", breite=2):
+    """reiner Text: durchsichtiges Symbol; breite > 2 schiebt die Beschriftung nach rechts (Gipfelnamen neben dem 5-px-Kreuz)"""
+    return punkt(t, name, ["." * breite] * 2, {"k": farbe}, font, farbe)
 
 
 K, B, R, G, W, L = SCHWARZ, WASSER, BAHN, GRUEN, WEISS, LEITUNG
@@ -158,7 +159,8 @@ parts = [
     pattern_poly("0x4e"), pattern_poly("0x10e08"), pattern_poly("0x10e09"), pattern_poly("0x4f"),
     solid_poly("0x50", "Wald", WALD),
     pattern_poly("0x10e01"), pattern_poly("0x10e02"), pattern_poly("0x51"), pattern_poly("0x53"), pattern_poly("0x52"), pattern_poly("0x10e10"), pattern_poly("0x10e11"),
-    pattern_poly("0x10e00"),
+    # Gletscher und Schneefeld/Toteis: einfarbig hellblau ohne Muster (Nutzerwunsch nach Geraetetest 2026-12-01: Struktur stoerte)
+    solid_poly("0x10e00", "Gletscher, Schneefeld", GLETSCHER),
     solid_poly("0x3f", "See", WASSER_FL, BLAU_NAME("NormalFont")),
     solid_poly("0x10e0f", "See mit wechselndem Wasserstand", WASSER_SCHWANK, BLAU_NAME("NormalFont")),
     solid_poly("0x10e03", "Flussflaeche", WASSER_FLUSS),
@@ -259,12 +261,17 @@ for t, name in (("0x6616", "Gipfel und Huegel"), ("0x6615", "Pass")):
     parts.append(punkt(t, name, ["k...k", ".k.k.", "..k..", ".k.k.", "k...k"], {"k": K}, "SmallFont", "#000000"))
 # Strassenschilder der Nationalstrassen (Symbole aus vector_shields.py)
 parts.append(vector_shields.typ_eintraege())
-# Ortsnamen und Flur-/Gebietsnamen: reiner Text (Symbol durchsichtig), schwarz; Schriftgroesse nach Einwohnerzahl bzw. Namensart
-for t, name, font in (("0x6600", "Flur- und Gelaendename", "SmallFont"), ("0x0a00", "Ort ab 10000 Einwohner", "LargeFont"),
-                      ("0x0b00", "Ort ab 100 Einwohner", "NormalFont"), ("0x0c00", "Ort unter 100 Einwohner", "SmallFont"),
-                      ("0x0d00", "Quartier", "NormalFont"), ("0x0e00", "Quartierteil", "SmallFont"),
+# Ortsnamen, Gipfel-/Passnamen (Edge) und Flur-/Gebietsnamen: reiner Text (Symbol durchsichtig), schwarz; Schriftgroesse nach Einwohnerklasse
+# der Zeichenerklaerung bzw. Namensart (ob das Geraet FontStyle bei Stadttypen uebernimmt, ist ungeprueft)
+for t, name, font in (("0x6600", "Flur- und Gelaendename", "SmallFont"),
+                      ("0x0400", "Ort ueber 100000 Einwohner", "LargeFont"), ("0x0500", "Ort 50000 bis 100000 Einwohner", "LargeFont"),
+                      ("0x0700", "Ort 10000 bis 50000 Einwohner", "LargeFont"), ("0x0800", "Ort 2000 bis 10000 Einwohner", "NormalFont"),
+                      ("0x0900", "Ort 1000 bis 2000 Einwohner", "NormalFont"), ("0x0a00", "Ort 100 bis 1000 Einwohner", "SmallFont"),
+                      ("0x0b00", "Ort 50 bis 100 Einwohner", "SmallFont"), ("0x0c00", "Ort unter 50 Einwohner", "SmallFont"),
+                      ("0x0d00", "Ortsteil, Quartier ab 10000", "NormalFont"), ("0x0e00", "Quartier, Quartierteil", "SmallFont"),
+                      ("0x0f00", "Gipfelname gross", "NormalFont"), ("0x1000", "Gipfel-, Huegel- und Passname klein", "SmallFont"),
                       ("0x11310", "Gebietsname", "SmallFont"), ("0x11311", "Landschaftsname", "NormalFont"), ("0x11312", "Grossregion", "LargeFont")):
-    parts.append(text_punkt(t, name, font))
+    parts.append(text_punkt(t, name, font, breite=9 if t in ("0x0f00", "0x1000") else 2))
 if _o.routing:
     # unsichtbare routbare Linien (Unterlage unter Treppen, Tunneln, Bruecken, 1-m-Wegen und markierten Spuren, deren sichtbarer
     # erweiterter Typ in mkgmap nicht routbar ist): 1 Pixel hoch, alle Pixel durchsichtig

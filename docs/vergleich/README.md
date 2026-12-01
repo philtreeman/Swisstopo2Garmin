@@ -5,9 +5,12 @@ Alle Bilder sind **eigene Zeichnungen, kein Rendering vom Gerät**: `scripts/pre
 | Datei | Inhalt |
 |---|---|
 | `legende_vorschau_baden_{edge,fenix}_res24.png`, `_res22.png` | Baden (Limmat, Stadt, Hang mit Reben und Wald; Testregion LV95 2'656'000–2'666'000 / 1'257'000–1'265'000), feinste Ebene (1,5 km) und Ebene 22 (6 km) |
-| `legende_vorschau_grimsel_{edge,fenix}_res24.png`, `_res22.png`, `_gletscher_res22.png` | Grimsel/Oberaar (Staumauer, Staudamm, Seilbahnen, Hochspannungsleitung, Fels, Geröll, Gletscher; LV95 2'664'000–2'674'000 / 1'156'000–1'164'000) |
+| `legende_vorschau_grimsel_{edge,fenix}_res24.png`, `_res22.png`, `_gletscher_res22.png` | Grimsel/Oberaar (Staumauer, Staudamm, Seilbahnen, Hochspannungsleitung, Fels, Geröll, Gletscher noch mit dem früheren Strichmuster; LV95 2'664'000–2'674'000 / 1'156'000–1'164'000) |
 | `legende_vorschau_tafel_{edge,fenix}_{linien,flaechen,punkte}.png` | Tafel aller Signaturen mit den Tags, die der Konverter schreibt (Fenix: ohne die in dieser Variante weggelassenen Punkte und Untertypen) |
 | `legende_vorschau_tafel_{edge,fenix}_vergleich_{linien,flaechen,punkte}.png` | links Ausschnitte der Zeichenerklärung (Landeskarten 1:10 000 bis 1:50 000, swisstopo), rechts die Tafel (3-fach vergrössert) |
+| `legende_vorschau_gletscher_hell.png` | Gletscher einfarbig hellblau `#E3F3FD` (seit 2026-12-01) neben Seen `#D4EDFC`: Aletsch (LV95 2'638'000–2'652'000 / 1'136'000–1'148'000, Auflösung 22), Ausschnitt Märjelensee, Farbfelder |
+| `legende_vorschau_ortsnamen.png` | Ortsnamen nach Einwohnerklassen und Gipfelnamen mit Höhe (Edge, seit 2026-12-01): Zürich–Baden in Auflösung 21 und 20, Berner Oberland in 21, Tabelle der Typen; die Schriftgrössen 9/11/14 px für Small/Normal/Large sind angenommen |
+| `legende_vorschau_gletscher_blau.png` | frühere Gletscherdarstellung mit blauen Strichen (2026-11-24 bis 2026-12-01), ersetzt |
 | `strassen_vorschau.png`, `strassen_legende_vergleich.png` | Strassen (`scripts/preview_strassen.py`, Stand 2026-11-24) |
 
 Erzeugen: `python3 scripts/vector2mkgmap.py --shp <tlm> --lv95-tile X0 Y0 X1 Y1 --out-file t.osm --variant edge --trees ...`, dann `python3 scripts/preview_legende.py t.osm mkgmap/vector/typ/swisstopo_vector_edge.txt out.png --variant edge --mpp 2.4 --box x0 y0 x1 y1 --labels`; Tafeln mit `scripts/preview_tafel.py <typ> <präfix> --variant edge --legende-dir <Ausschnitte der Zeichenerklärung>`.

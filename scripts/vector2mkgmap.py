@@ -70,7 +70,7 @@ GARMIN_BLOCK = 2048 * 360 / 2 ** 24   # Grad: 2048 Garmin-Einheiten (0.043945312
 
 
 PAD = 80            # Rand (m) um die Kachel beim Lesen der Shapefiles
-POINT_KINDS = ("ort", "namepkt", "gelaende", "flur", "eo", "halt", "gebiet", "wpkt", "sinfo", "hpkt", "ulift")   # Objekte, die als Punkt geschrieben werden
+POINT_KINDS = ("ort", "namepkt", "gipfelname", "gelaende", "flur", "eo", "halt", "gebiet", "wpkt", "sinfo", "hpkt", "ulift")   # Objekte, die als Punkt geschrieben werden
 
 
 def to_wgs(g):
@@ -196,12 +196,20 @@ def von_kante_weg(coords, wgs):
 
 
 def einw_klasse(v):
-    """EINWOHNERK (Klassen wie «2'000 bis 9'999», «< 20», «> 100'000») -> gross (ab 10'000), mittel (ab 100), klein"""
+    """EINWOHNERK (Klassen wie «2'000 bis 9'999», «< 20», «> 100'000») -> Klasse der Zeichenerklaerung (Beschriftung, Landeskarten
+    1:25 000): 100k (ueber 100'000), 50k, 10k, 2k, 1k, 100, 50 (50 bis 99), 20 (20 bis 49), 0 (unter 20); swissTLM3D trennt unter 50 noch
+    in «20 bis 49» und «< 20»"""
+    s = str(v)
+    if s.strip().startswith("<"):
+        return "0"
     try:
-        n = int(re.sub(r"\D", "", str(v).split(" bis")[0]))
+        n = int(re.sub(r"\D", "", s.split(" bis")[0]))
     except ValueError:
-        return "klein"
-    return "gross" if n >= 10000 else "mittel" if n >= 100 else "klein"
+        return "0"
+    for grenze, k in ((100000, "100k"), (50000, "50k"), (10000, "10k"), (2000, "2k"), (1000, "1k"), (100, "100"), (50, "50"), (20, "20")):
+        if n >= grenze:
+            return k
+    return "0"
 
 
 UFER_MIN = 150.0   # m: kuerzere Seeufer (Teiche) bekommen keine Uferlinie
@@ -312,6 +320,8 @@ def convert_tile(shp_dir, bb_lv95, out_path, simplify, trees=False, variant="edg
             tags = {"tlm_layer": kind, "tlm_type": obj}
             name = getattr(row, "NAME", None)
             name = name.strip() if isinstance(name, str) and name.strip() else None
+            if name and " | " in name:                   # mehrsprachige Namen («Zürich | Turitg | Zurich | Zurigo»): nur der erste
+                name = name.split(" | ")[0].strip()
             if kind == "strasse" and not name:           # Strassennamen stehen in STRNAME (NAME hat nur Bruecken u. a.)
                 sn = getattr(row, "STRNAME", None)
                 name = sn.strip() if isinstance(sn, str) and sn.strip() else None
@@ -339,6 +349,10 @@ def convert_tile(shp_dir, bb_lv95, out_path, simplify, trees=False, variant="edg
                     w.way(von_kante_weg(part.coords, wgs), tags, share=True)
                 n += 1
                 continue
+            if kind == "namepkt" and variant == "edge" and "name" in tags:
+                # Edge: Name und Hoehe als eigener Textpunkt (Typ aus dem Ortsnamen-Bereich, den das Geraet beschriftet; die Gipfel
+                # als POI 0x6616 blieben am Edge 1040 unbeschriftet), das Kreuz selbst ohne Namen (sonst doppelte Beschriftung)
+                emit_geom(w, to_wgs(g), "gipfelname", {"tlm_layer": "gipfelname", "tlm_type": obj, "name": tags.pop("name")})
             emit_geom(w, to_wgs(g), kind, tags)
             n += 1
         counts[suffix] = n

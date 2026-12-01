@@ -571,41 +571,8 @@ Xpm="32 32 2 1"
 [_polygon]
 Type=0x10e00
 String1=0x04,Gletscher, Schneefeld
-Xpm="32 32 2 1"
-"b c #FFFFFF"
-"f c #6EC1EE"
-"bbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbb"
-"bbbbbbffbbbbbffbbbbbbbbbbbbbbbbb"
-"bbbbbfbbbbbbbbbfffbbbbbbbbbbbbbb"
-"bbbbfbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-"bbbbbbbbbbbffbbbbbbbbbbbbbbbbbbb"
-"bbbbbbbbbbbbbfffbbbbbbbbbbbbbbbb"
-"bbffbbbbbbbbbbbbffbbbbbbbbbbbbbb"
-"bbbbffffbbbbbbbbbbfbbbbbbbbbbbbb"
-"bbbbbbbbfbbbbbbbbbbbbbbbbbbbbbbb"
-"bbbbbbbbbbbbbbbbbbbbbbbbfbbbbbbb"
-"bbffffbbbbbbbbbbbbbbbbbbbfbbbbbb"
-"ffbbbbbbbbbbbbbbbbbbbbbbbbfbbbbb"
-"bbbbbbbbbbbbbbbbbbbbbbbbbbbfbbbb"
-"bbbbbbbbbbbbbbbbfbbbbbbbbbbbfbbb"
-"bbbbbbbfbbbbbbbbbffbbbbbbbbbbfbb"
-"bbbffbbbffbbbbbbbbbfbbbbbbbbbbbb"
-"fffbbbbbbbfbbbbbbbbbfbbbbbbbbbbb"
-"bbbbbbbbbbbffbbbbbbbbfbbbbbbbbff"
-"bbbbbbbbbbbbbfbbbbbbbbfbbbbbbfbb"
-"bbbbbbbbbbbbbbfbbbbbbbbbbbbbbbbb"
-"bbbbbbbbbbbbbbbbbbbbbbbfbbbbbbbb"
-"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-"bbbbbbfbbbbbbbbbbbbbbbbbbbbbbbbb"
-"bbbbbbbffbbbbbbbbbbbbbbbbbbbbbbb"
-"bfffbbbbbfbbbbbbbbbbbbbbbbbbbbbb"
-"fbbbbbbbbbfbbbbbbbbbbbbbbbbbbbff"
-"bbbbbbbbbbbbbbbbbbbbbbbbbbbbffbb"
-"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+Xpm="0 0 1 0"
+"1 c #E3F3FD"
 [end]
 [_polygon]
 Type=0x3f
@@ -8031,8 +7998,8 @@ DayXpm="2 2 2 1"
 "11"
 [end]
 [_point]
-Type=0x0a00
-String1=0x04,Ort ab 10000 Einwohner
+Type=0x0400
+String1=0x04,Ort ueber 100000 Einwohner
 FontStyle=LargeFont
 CustomColor=Day
 DayCustomColor=#000000
@@ -8043,8 +8010,32 @@ DayXpm="2 2 2 1"
 "11"
 [end]
 [_point]
-Type=0x0b00
-String1=0x04,Ort ab 100 Einwohner
+Type=0x0500
+String1=0x04,Ort 50000 bis 100000 Einwohner
+FontStyle=LargeFont
+CustomColor=Day
+DayCustomColor=#000000
+DayXpm="2 2 2 1"
+"1 c none"
+"2 c #000000"
+"11"
+"11"
+[end]
+[_point]
+Type=0x0700
+String1=0x04,Ort 10000 bis 50000 Einwohner
+FontStyle=LargeFont
+CustomColor=Day
+DayCustomColor=#000000
+DayXpm="2 2 2 1"
+"1 c none"
+"2 c #000000"
+"11"
+"11"
+[end]
+[_point]
+Type=0x0800
+String1=0x04,Ort 2000 bis 10000 Einwohner
 FontStyle=NormalFont
 CustomColor=Day
 DayCustomColor=#000000
@@ -8055,8 +8046,44 @@ DayXpm="2 2 2 1"
 "11"
 [end]
 [_point]
+Type=0x0900
+String1=0x04,Ort 1000 bis 2000 Einwohner
+FontStyle=NormalFont
+CustomColor=Day
+DayCustomColor=#000000
+DayXpm="2 2 2 1"
+"1 c none"
+"2 c #000000"
+"11"
+"11"
+[end]
+[_point]
+Type=0x0a00
+String1=0x04,Ort 100 bis 1000 Einwohner
+FontStyle=SmallFont
+CustomColor=Day
+DayCustomColor=#000000
+DayXpm="2 2 2 1"
+"1 c none"
+"2 c #000000"
+"11"
+"11"
+[end]
+[_point]
+Type=0x0b00
+String1=0x04,Ort 50 bis 100 Einwohner
+FontStyle=SmallFont
+CustomColor=Day
+DayCustomColor=#000000
+DayXpm="2 2 2 1"
+"1 c none"
+"2 c #000000"
+"11"
+"11"
+[end]
+[_point]
 Type=0x0c00
-String1=0x04,Ort unter 100 Einwohner
+String1=0x04,Ort unter 50 Einwohner
 FontStyle=SmallFont
 CustomColor=Day
 DayCustomColor=#000000
@@ -8068,7 +8095,7 @@ DayXpm="2 2 2 1"
 [end]
 [_point]
 Type=0x0d00
-String1=0x04,Quartier
+String1=0x04,Ortsteil, Quartier ab 10000
 FontStyle=NormalFont
 CustomColor=Day
 DayCustomColor=#000000
@@ -8080,7 +8107,7 @@ DayXpm="2 2 2 1"
 [end]
 [_point]
 Type=0x0e00
-String1=0x04,Quartierteil
+String1=0x04,Quartier, Quartierteil
 FontStyle=SmallFont
 CustomColor=Day
 DayCustomColor=#000000
@@ -8089,6 +8116,30 @@ DayXpm="2 2 2 1"
 "2 c #000000"
 "11"
 "11"
+[end]
+[_point]
+Type=0x0f00
+String1=0x04,Gipfelname gross
+FontStyle=NormalFont
+CustomColor=Day
+DayCustomColor=#000000
+DayXpm="9 2 2 1"
+"1 c none"
+"2 c #000000"
+"111111111"
+"111111111"
+[end]
+[_point]
+Type=0x1000
+String1=0x04,Gipfel-, Huegel- und Passname klein
+FontStyle=SmallFont
+CustomColor=Day
+DayCustomColor=#000000
+DayXpm="9 2 2 1"
+"1 c none"
+"2 c #000000"
+"111111111"
+"111111111"
 [end]
 [_point]
 Type=0x11310
