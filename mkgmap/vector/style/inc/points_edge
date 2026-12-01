@@ -25,8 +25,7 @@ tlm_layer=ort & tlm_type=Quartierteil [0x0e00 resolution 22]
 # enthaelt alle Namen.
 tlm_layer=gipfelname & tlm_type='Alpiner Gipfel' [0x1e00 resolution 20]
 tlm_layer=gipfelname & tlm_type=Hauptgipfel [0x1e00 resolution 21]
-tlm_layer=gipfelname & (tlm_type=Gipfel | tlm_type=Haupthuegel) [0x2801 resolution 22]
-tlm_layer=gipfelname & (tlm_type=Huegel | tlm_type=Felskopf) [0x2801 resolution 24]
+tlm_layer=gipfelname & (tlm_type=Gipfel | tlm_type=Haupthuegel | tlm_type=Huegel | tlm_type=Felskopf) [0x2801 resolution 22]
 # Paesse mit Name und Hoehe (wie Gipfel, Nutzerwunsch): Strassenpaesse eine Stufe frueher als Fusspaesse (Zeichenerklaerung: Paesse in
 # vier Groessen, kursiv; kursiv kann das Geraet nicht)
 tlm_layer=gipfelname & tlm_type=Strassenpass [0x2801 resolution 21]

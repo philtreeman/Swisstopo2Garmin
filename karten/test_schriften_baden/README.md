@@ -24,7 +24,7 @@ Die Schriften stehen an künstlichen Positionen in einem weiten Raster (Spalten 
 
 | Spalte | Inhalt |
 |---|---|
-| Orte 1: gross | Städte und Gemeinden ab 10'000 Einwohnern (Gemeinden in Grossbuchstaben), Quartier ab 10'000 |
+| Orte 1: gross | Städte und Gemeinden ab 10'000 Einwohnern (Gemeinden in Grossbuchstaben, Stand vor dem vierten Neubau; die Hauptkarte schreibt sie jetzt normal), Quartier ab 10'000 |
 | Orte 2: klein | Dörfer 2'000 bis unter 20 Einwohner, Quartier und Quartierteil |
 | Berge | Gipfelklassen mit «Name Höhe» und Kreuz × |
 | Pässe und Gletscher | Strassenpass, Fusspass, Gletschername (Punkt), Gletscherfläche mit Namen (zum Antippen) |

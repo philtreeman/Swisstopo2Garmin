@@ -3,15 +3,15 @@
 und TYP-Einstellungen der Edge-Hauptkarte (Commit 28a7c3a), an kuenstlichen Positionen in einem weiten Raster im Raum Baden.
 Der Nutzer blendet am Edge 1040 nur diese Karte ein und notiert, ab welchem Massstab welche Schrift erscheint und wie gross sie ist.
 
-  make_testkarte_schriften.py <ausgabeordner> --tlm <swissTLM3D-Ordner> --grenzen <swissBOUNDARIES3D.gpkg> [--png <lageplan.png>]
+  make_testkarte_schriften.py <ausgabeordner> --tlm <swissTLM3D-Ordner> [--png <lageplan.png>]
 
 Nichts wird neu erfunden: die Objekte tragen dieselben Tags wie die Ausgabe von vector2mkgmap.py (tlm_layer, tlm_type, tlm_einwk,
 name) und werden vom unveraenderten Hauptkarten-Style (mkgmap/vector/style, Variante edge) in Typen und Aufloesungen uebersetzt;
 nur die Zoomstufen-Anzeiger (Ebene 24 ... 18) kommen als zusaetzliche Regel in eine Kopie des Styles. Namen, Einwohnerklassen und
-Hoehen stammen aus swissTLM3D, Grossbuchstaben fuer Gemeinden ab 10'000 Einwohnern nach derselben Regel wie vector2mkgmap.py.
+Hoehen stammen aus swissTLM3D.
 Schreibt in den Ausgabeordner: style/ (Kopie des Hauptkarten-Styles plus Ebenen-Regel), test.osm, schriften.tsv, ebenen.tsv.
 """
-import argparse, math, os, re, shutil, sys
+import argparse, math, os, shutil, sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
@@ -88,7 +88,6 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("out")
     a.add_argument("--tlm", required=True)
-    a.add_argument("--grenzen", required=True)
     a.add_argument("--png")
     o = a.parse_args()
     os.makedirs(o.out, exist_ok=True)
@@ -108,7 +107,6 @@ def main():
     tab = []        # (spalte, klasse, beispiel, einw/hoehe, typ-hinweis, lon, lat)
     obj = []        # fuer den Lageplan: (spalte, lon, lat, text, art)
     siedl = lies(o.tlm, "SIEDLUNGSNAME")
-    gem = v2m.gemeindenamen(os.path.abspath(o.grenzen))
 
     def ort(spalte, zeile, dlat, o_art, nm, erw):
         r = waehle(siedl, o_art, nm)
@@ -116,8 +114,6 @@ def main():
         if kl != erw:
             sys.exit(f"{nm}: Klasse {kl} statt {erw} ({r.EINWOHNERK})")
         name = erste(r.NAME)
-        if (o_art == "Ort" and kl in v2m.GROSS_KLASSEN and (name in gem or re.sub(r" [A-Z]{2}$", "", name) in gem)):
-            name = name.upper()           # Regel aus vector2mkgmap.py: Gemeinden ab 10'000 Einwohnern in Grossbuchstaben
         x, y = pos(spalte, zeile, dlat)
         w.node(x, y, {"tlm_layer": "ort", "tlm_type": o_art, "tlm_einwk": kl, "name": name})
         tab.append((spalte, f"{o_art} {r.EINWOHNERK}", name, r.EINWOHNERK, x, y))
