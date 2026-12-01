@@ -10,6 +10,7 @@ Alle Bilder sind **eigene Zeichnungen, kein Rendering vom Gerät**: `scripts/pre
 | `legende_vorschau_tafel_{edge,fenix}_vergleich_{linien,flaechen,punkte}.png` | links Ausschnitte der Zeichenerklärung (Landeskarten 1:10 000 bis 1:50 000, swisstopo), rechts die Tafel (3-fach vergrössert) |
 | `legende_vorschau_gletscher_hell.png` | Gletscher einfarbig hellblau `#E3F3FD` (seit 2026-12-01) neben Seen `#D4EDFC`: Aletsch (LV95 2'638'000–2'652'000 / 1'136'000–1'148'000, Auflösung 22), Ausschnitt Märjelensee, Farbfelder |
 | `legende_vorschau_ortsnamen.png` | Ortsnamen nach Einwohnerklassen und Gipfelnamen mit Höhe (Edge, seit 2026-12-01): Zürich–Baden in Auflösung 21 und 20, Berner Oberland in 21, Tabelle der Typen; die Schriftgrössen 9/11/14 px für Small/Normal/Large sind angenommen |
+| `test_beschriftung.png` | Lageplan der Testkarte «TEST Beschriftung» (`karten/test_beschriftung/`, 2026-12-01): Varianten V1–V78, Ebenen-Anzeiger E0–E4 und Gletscher G1/G2 in Grindelwald und Bern (eigene Zeichnung, kein Geräte-Rendering) |
 | `legende_vorschau_gletscher_blau.png` | frühere Gletscherdarstellung mit blauen Strichen (2026-11-24 bis 2026-12-01), ersetzt |
 | `strassen_vorschau.png`, `strassen_legende_vergleich.png` | Strassen (`scripts/preview_strassen.py`, Stand 2026-11-24) |
 

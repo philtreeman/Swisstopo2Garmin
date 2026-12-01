@@ -571,8 +571,11 @@ Xpm="32 32 2 1"
 [_polygon]
 Type=0x10e00
 String1=0x04,Gletscher, Schneefeld
+FontStyle=SmallFont
+CustomColor=Day
+DayCustomColor=#008AD2
 Xpm="0 0 1 0"
-"1 c #E3F3FD"
+"1 c #F2F9FE"
 [end]
 [_polygon]
 Type=0x3f

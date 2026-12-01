@@ -223,6 +223,73 @@ def linien_in(g, box):
     return [q for q in shapely.get_parts(c) if q.geom_type == "LineString" and q.length > 0]
 
 
+GLETSCHER_TEIL_MIN = 2000.0   # m2: kleinere Schnittstuecke bleiben beim namenlosen Rest bzw. gehen an den Nachbarteil (keine Splitter)
+GLETSCHER_RAND = 25.0         # m: Rand um die Namensflaechen
+
+
+def gletscherteile(shp_dir, bb_lv95):
+    """Edge: Gletscherflaechen (BODENBEDECKUNG Gletscher, Schneefeld Toteis) werden an den GELAENDENAME-Flaechen «Gletscher»
+    zerschnitten; jedes Stueck bekommt den Namen der Namensflaeche, in der es liegt (kleinere Namensflaechen zuerst, z. B.
+    «Ewigschneefaeld» vor dem ganzen Aletschgebiet), der Rest bleibt namenlos. Gleiche Farbe, kein Rand: die Schnitte sind nicht
+    sichtbar. Ohne Namen zeigte das Edge 1040 beim Antippen eines Gletschers nur die Koordinaten der Stelle («645419150577» =
+    LV03 645'419 / 150'577, Positionsformat Swiss Grid). Gibt eine Funktion Polygon -> [(Teil, Name oder None), ...] zurueck,
+    oder None, wenn die Ebene fehlt."""
+    p = os.path.join(shp_dir, "swissTLM3D_TLM_GELAENDENAME.shp")
+    if not os.path.exists(p):
+        return None
+    # die Spalte OBJEKTART muss mitgelesen werden, sonst greift die where-Bedingung nicht (leeres Ergebnis)
+    df = pyogrio.read_dataframe(p, bbox=tuple(bb_lv95), where="OBJEKTART = 'Gletscher'", columns=["NAME", "OBJEKTART"])
+    flaechen = []
+    for g, nm in zip(df.geometry.values, df.NAME.values):
+        if g is None or not isinstance(nm, str) or not nm.strip():
+            continue
+        g = shapely.make_valid(shapely.force_2d(g))
+        # 25 m Rand: die Namensflaechen enden oft knapp innerhalb des Gletscherrands; ohne Rand blieben dort viele Splitter
+        flaechen.append((g.area, g.buffer(GLETSCHER_RAND), nm.split(" | ")[0].strip()))
+    flaechen.sort(key=lambda f: f[0])
+    geoms = [f[1] for f in flaechen]
+    tree = shapely.STRtree(geoms) if geoms else None
+
+    def polys(g):
+        return [q for q in shapely.get_parts(g) if q.geom_type == "Polygon" and not q.is_empty]
+
+    def teile(g):
+        if tree is None:
+            return [(g, None)]
+        if not g.is_valid:
+            g = shapely.make_valid(g)
+        rest, out = g, []
+        for i in sorted(tree.query(g)):            # Index = Reihenfolge nach Flaeche (klein zuerst)
+            try:
+                c = shapely.intersection(rest, geoms[i])
+            except shapely.errors.GEOSException:
+                continue
+            stuecke = [q for q in polys(c) if q.area >= GLETSCHER_TEIL_MIN]
+            if not stuecke:
+                continue
+            teil = stuecke[0] if len(stuecke) == 1 else shapely.MultiPolygon(stuecke)
+            try:
+                rest = shapely.difference(rest, teil)
+            except shapely.errors.GEOSException:
+                continue
+            out.append((teil, flaechen[i][2]))
+        r = []
+        for q in polys(rest):                      # kleine Reststuecke dem benachbarten benannten Teil zuschlagen
+            if q.area < GLETSCHER_TEIL_MIN:
+                for k, (teil, nm) in enumerate(out):
+                    if teil.distance(q) < 0.5:
+                        out[k] = (shapely.union(teil, q), nm)
+                        break
+                else:
+                    r.append(q)
+            else:
+                r.append(q)
+        if r:
+            out.append((r[0] if len(r) == 1 else shapely.MultiPolygon(r), None))
+        return out
+    return teile
+
+
 def convert_tile(shp_dir, bb_lv95, out_path, simplify, trees=False, variant="edge", grenzen=None, achsen=None, haupt=None,
                  routing=False, wgs=None, kantonsschilder=None):
     """routing=True: wgs=(W, S, E, N) ist die Kachel; Objekte werden nur grob zugeschnitten, mkgmap schneidet am <bounds>-Rechteck"""
@@ -241,6 +308,7 @@ def convert_tile(shp_dir, bb_lv95, out_path, simplify, trees=False, variant="edg
             return x0 <= px < x1 and y0 <= py < y1
     x0, y0, x1, y1 = bb_lv95
     counts = {}
+    gletscher_teile = gletscherteile(shp_dir, bb_lv95) if variant == "edge" else None
     baeume = {}                       # Zelle -> (Abstand zur Zellenmitte, Punkt)
     for suffix, kind, extra in LAYERS + (LAYERS_TREES if trees else []):
         if variant == "fenix" and suffix in NUR_EDGE:
@@ -353,6 +421,11 @@ def convert_tile(shp_dir, bb_lv95, out_path, simplify, trees=False, variant="edg
                 # Edge: Name und Hoehe als eigener Textpunkt (Typ aus dem Ortsnamen-Bereich, den das Geraet beschriftet; die Gipfel
                 # als POI 0x6616 blieben am Edge 1040 unbeschriftet), das Kreuz selbst ohne Namen (sonst doppelte Beschriftung)
                 emit_geom(w, to_wgs(g), "gipfelname", {"tlm_layer": "gipfelname", "tlm_type": obj, "name": tags.pop("name")})
+            if kind == "bb" and gletscher_teile and obj in ("Gletscher", "Schneefeld Toteis") and g.geom_type != "Point":
+                for teil, gname in gletscher_teile(g):   # Edge: Gletscher mit Namen, siehe gletscherteile()
+                    emit_geom(w, to_wgs(teil), kind, dict(tags, name=gname) if gname else tags)
+                n += 1
+                continue
             emit_geom(w, to_wgs(g), kind, tags)
             n += 1
         counts[suffix] = n
