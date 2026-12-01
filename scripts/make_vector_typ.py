@@ -261,17 +261,22 @@ for t, name in (("0x6616", "Gipfel und Huegel"), ("0x6615", "Pass")):
     parts.append(punkt(t, name, ["k...k", ".k.k.", "..k..", ".k.k.", "k...k"], {"k": K}, "SmallFont", "#000000"))
 # Strassenschilder der Nationalstrassen (Symbole aus vector_shields.py)
 parts.append(vector_shields.typ_eintraege())
-# Ortsnamen, Gipfel-/Passnamen (Edge) und Flur-/Gebietsnamen: reiner Text (Symbol durchsichtig), schwarz; Schriftgroesse nach Einwohnerklasse
-# der Zeichenerklaerung bzw. Namensart (ob das Geraet FontStyle bei Stadttypen uebernimmt, ist ungeprueft)
+# Flur-/Gebietsnamen: reiner Text (Symbol durchsichtig), schwarz, Schriftgroesse nach Namensart
 for t, name, font in (("0x6600", "Flur- und Gelaendename", "SmallFont"),
-                      ("0x0400", "Ort ueber 100000 Einwohner", "LargeFont"), ("0x0500", "Ort 50000 bis 100000 Einwohner", "LargeFont"),
-                      ("0x0700", "Ort 10000 bis 50000 Einwohner", "LargeFont"), ("0x0800", "Ort 2000 bis 10000 Einwohner", "NormalFont"),
-                      ("0x0900", "Ort 1000 bis 2000 Einwohner", "NormalFont"), ("0x0a00", "Ort 100 bis 1000 Einwohner", "SmallFont"),
-                      ("0x0b00", "Ort 50 bis 100 Einwohner", "SmallFont"), ("0x0c00", "Ort unter 50 Einwohner", "SmallFont"),
-                      ("0x0d00", "Ortsteil, Quartier ab 10000", "NormalFont"), ("0x0e00", "Quartier, Quartierteil", "SmallFont"),
-                      ("0x0f00", "Gipfelname gross", "NormalFont"), ("0x1000", "Gipfel-, Huegel- und Passname klein", "SmallFont"),
                       ("0x11310", "Gebietsname", "SmallFont"), ("0x11311", "Landschaftsname", "NormalFont"), ("0x11312", "Grossregion", "LargeFont")):
-    parts.append(text_punkt(t, name, font, breite=9 if t in ("0x0f00", "0x1000") else 2))
+    parts.append(text_punkt(t, name, font))
+# Ortsnamen (Edge): Symbol durchsichtig, aber OHNE Schriftangabe: das Edge 1040 waehlt die Groesse nach dem Stadttyp (Testkarte TEST
+# Beschriftung, 2026-12-01: 0x0100-0x0800 gleich gross, 0x0900 kleiner); eine TYP-Schrift koennte das ueberschreiben.
+# Grosse Gipfel- und Gletschernamen (0x1e00, 0x1f00) haben absichtlich keinen Eintrag: so waren sie auf der Testkarte sichtbar (V13, V17).
+# Kleine Gipfel-, Huegel- und Passnamen 0x2801: Eintrag genau wie V12 der Testkarte (2 x 2 durchsichtig, LargeFont schwarz), dort klein
+# und dunkelblau beschriftet (das Geraet uebernahm Schrift und Farbe nicht); nicht veraendern, solange das nicht am Geraet geprueft ist.
+parts.append(text_punkt("0x2801", "Gipfel-, Huegel- und Passname", "LargeFont"))
+for t, name in (("0x0400", "Ort ueber 100000 Einwohner"), ("0x0500", "Ort 50000 bis 100000 Einwohner"),
+                ("0x0700", "Ort 10000 bis 50000 Einwohner"), ("0x0800", "Ort 2000 bis 10000 Einwohner"),
+                ("0x0900", "Ort 1000 bis 2000 Einwohner"), ("0x0a00", "Ort 100 bis 1000 Einwohner"),
+                ("0x0b00", "Ort 50 bis 100 Einwohner"), ("0x0c00", "Ort unter 50 Einwohner"),
+                ("0x0d00", "Ortsteil, Quartier ab 10000"), ("0x0e00", "Quartier, Quartierteil")):
+    parts.append(text_punkt(t, name, None))
 if _o.routing:
     # unsichtbare routbare Linien (Unterlage unter Treppen, Tunneln, Bruecken, 1-m-Wegen und markierten Spuren, deren sichtbarer
     # erweiterter Typ in mkgmap nicht routbar ist): 1 Pixel hoch, alle Pixel durchsichtig

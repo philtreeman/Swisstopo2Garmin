@@ -212,6 +212,23 @@ def einw_klasse(v):
     return "0"
 
 
+GROSS_KLASSEN = ("100k", "50k", "10k")   # Gemeinden ab 10'000 Einwohnern: Name in Grossbuchstaben (Zeichenerklaerung «BASEL», «LUGANO», «VEVEY»)
+_GEMEINDEN = {}
+
+
+def gemeindenamen(grenzen):
+    """Namen der Gemeinden aus swissBOUNDARIES3D (Layer tlm_hoheitsgebiet); «Wil (SG)» wird zusaetzlich als «Wil SG» gefuehrt, weil
+    swissTLM3D den Kanton ohne Klammern anhaengt (bei «Brugg AG» heisst die Gemeinde nur «Brugg»: Aufrufer prueft auch ohne Kantonskuerzel)"""
+    if grenzen not in _GEMEINDEN:
+        df = pyogrio.read_dataframe(grenzen, layer="tlm_hoheitsgebiet", columns=["name"], read_geometry=False)
+        namen = set()
+        for nm in df["name"].dropna():
+            namen.add(nm)
+            namen.add(re.sub(r"\s*\((\w+)\)$", r" \1", nm))
+        _GEMEINDEN[grenzen] = namen
+    return _GEMEINDEN[grenzen]
+
+
 UFER_MIN = 150.0   # m: kuerzere Seeufer (Teiche) bekommen keine Uferlinie
 # Flaechen, deren Umriss zusaetzlich als schwarze Linie gezeichnet wird (Zeichenerklaerung: Staumauer, Sportplatz, Flugplatzpiste)
 UMRISS = {"staubaute": {"Staumauer", "Staudamm"}, "sportply": {"Sportplatz"}, "vbauteply": None}
@@ -401,11 +418,16 @@ def convert_tile(shp_dir, bb_lv95, out_path, simplify, trees=False, variant="edg
                 name = None
             if kind in OHNE_NAME:
                 name = None
-            if name:
-                tags["name"] = name
             for fld, key in extra.items():
                 v = getattr(row, fld, None)
                 tags[f"tlm_{key}"] = einw_klasse(v) if key == "einwk" else v
+            if (name and kind == "ort" and variant == "edge" and grenzen and obj == "Ort" and tags.get("tlm_einwk") in GROSS_KLASSEN
+                    and (name in gemeindenamen(grenzen) or re.sub(r" [A-Z]{2}$", "", name) in gemeindenamen(grenzen))):
+                # Zeichenerklaerung (Beschriftung): Gemeinden ab 10'000 Einwohnern in Grossbuchstaben (BASEL, LUGANO, VEVEY); Orte
+                # ohne eigene Gemeinde (Emmenbruecke, Glattbrugg) und Ortsteile/Quartiere (Oerlikon) nicht
+                name = name.upper()
+            if name:
+                tags["name"] = name
             if simplify and g.geom_type != "Point":
                 g = g.simplify(simplify, preserve_topology=True)   # behaelt Anfangs- und Endpunkte (dort liegen die Kreuzungen)
                 if g.is_empty:

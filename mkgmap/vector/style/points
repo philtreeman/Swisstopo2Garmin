@@ -2,10 +2,11 @@
 name=* { name '${name}' }
 # Gipfel, Huegel, Paesse mit Hoehe: schwarzes Kreuz (Hoehenkote der Zeichenerklaerung); in Fenix steht nur die Hoehe als Name, in Edge
 # hat das Kreuz keinen Namen (Name und Hoehe stehen auf dem Textpunkt der Ebene gipfelname, inc/points_edge)
-# Edge: Kreuz in denselben Stufen wie der Name (Alpine Gipfel ab 20, Hauptgipfel ab 21), Fenix unveraendert ab 22
+# Edge: Kreuz in denselben Stufen wie der Name (Alpine Gipfel ab 20, Hauptgipfel und Strassenpaesse ab 21), Fenix unveraendert ab 22
 if (mkgmap:option:variant=edge) then
 tlm_layer=namepkt & tlm_type='Alpiner Gipfel' [0x6616 resolution 20]
 tlm_layer=namepkt & tlm_type=Hauptgipfel [0x6616 resolution 21]
+tlm_layer=namepkt & tlm_type=Strassenpass [0x6615 resolution 21]
 end
 tlm_layer=namepkt & (tlm_type=Hauptgipfel | tlm_type=Gipfel | tlm_type='Alpiner Gipfel' | tlm_type=Felskopf) [0x6616 resolution 22]
 tlm_layer=namepkt & (tlm_type=Haupthuegel | tlm_type=Huegel) [0x6616 resolution 22]

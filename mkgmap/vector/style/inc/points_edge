@@ -1,6 +1,8 @@
 # Punkte der Variante Edge (nach der swisstopo-Zeichenerklaerung)
 # Ortsnamen nach den Einwohnerklassen der Zeichenerklaerung (Beschriftung, Landeskarten 1:25 000; tlm_einwk aus vector2mkgmap.py):
-# grosse Orte als «groessere» Garmin-Stadttypen, in groeberen Stufen und mit groesserer TYP-Schrift (Geraeteverhalten ungeprueft)
+# grosse Orte als «groessere» Garmin-Stadttypen und in groeberen Stufen. Geraetetest Testkarte (2026-12-01): das Edge 1040 schreibt
+# 0x0100-0x0800 gleich gross und ab 0x0900 kleiner (V41-V49); die TYP-Datei setzt fuer Stadttypen keine Schrift (mehr).
+# Gemeinden ab 10'000 Einwohnern in Grossbuchstaben (vector2mkgmap.py, Zeichenerklaerung «BASEL»)
 tlm_layer=ort & tlm_type=Ort & tlm_einwk=100k [0x0400 resolution 18]
 tlm_layer=ort & tlm_type=Ort & tlm_einwk=50k [0x0500 resolution 18]
 tlm_layer=ort & tlm_type=Ort & tlm_einwk=10k [0x0700 resolution 20]
@@ -14,13 +16,24 @@ tlm_layer=ort & tlm_type=Ort [0x0c00 resolution 24]
 tlm_layer=ort & (tlm_type=Quartier | tlm_type=Ortsteil) & (tlm_einwk=100k | tlm_einwk=50k | tlm_einwk=10k) [0x0d00 resolution 21]
 tlm_layer=ort & (tlm_type=Quartier | tlm_type=Ortsteil) [0x0e00 resolution 22]
 tlm_layer=ort & tlm_type=Quartierteil [0x0e00 resolution 22]
-# Gipfelnamen mit Hoehe («Eiger 3967»): eigener Textpunkt neben dem Kreuz (vector2mkgmap.py, Ebene gipfelname), auf Stadttypen, weil das
-# Edge 1040 die Namen der Gipfel-POIs 0x6616 nicht zeigte (mkgmap schreibt nur 0x0100-0x1000 als Ortspunkte, 0x1100 schon als POI); Alpine Gipfel (Eiger, Moench, Saentis, Titlis) zuerst, Huegel und Felskoepfe zuletzt
-tlm_layer=gipfelname & tlm_type='Alpiner Gipfel' [0x0f00 resolution 20]
-tlm_layer=gipfelname & tlm_type=Hauptgipfel [0x0f00 resolution 21]
-tlm_layer=gipfelname & (tlm_type=Gipfel | tlm_type=Haupthuegel) [0x1000 resolution 22]
-tlm_layer=gipfelname & (tlm_type=Huegel | tlm_type=Felskopf) [0x1000 resolution 24]
-tlm_layer=gipfelname & (tlm_type=Pass | tlm_type=Strassenpass) [0x1000 resolution 22]
+# Gipfelnamen mit Hoehe («Eiger 3967»): eigener Textpunkt am Kreuz (vector2mkgmap.py, Ebene gipfelname). Typen nach der Testkarte
+# TEST Beschriftung (Geraetetest Edge 1040, 2026-12-01): beschriftet waren 0x1e00 (V13), 0x1f00 (V17) in grosser und 0x2801 mit TYP
+# (V12) in kleiner Schrift; unbeschriftet blieben 0x6616/0x66xx/0x63xx/0x64xx/0x2fxx/0x2800 (V1-V11), 0x0f00/0x1000 (V20-V22, die
+# Typen von 408c4d0) und 0x11400. Zwei Groessen statt der fuenf der Zeichenerklaerung («Berge, Huegel»): gross = Alpiner Gipfel und
+# Hauptgipfel (0x1e00, ohne TYP-Eintrag wie V13), klein = Gipfel, Haupthuegel, Huegel, Felskopf, Paesse (0x2801, TYP-Eintrag wie V12).
+# Ab welcher Zoomstufe das Edge welche Ebene zeichnet, ist ungeprueft (Ebenen-Anzeiger E0-E4 nicht abgelesen); die feinste Ebene
+# enthaelt alle Namen.
+tlm_layer=gipfelname & tlm_type='Alpiner Gipfel' [0x1e00 resolution 20]
+tlm_layer=gipfelname & tlm_type=Hauptgipfel [0x1e00 resolution 21]
+tlm_layer=gipfelname & (tlm_type=Gipfel | tlm_type=Haupthuegel) [0x2801 resolution 22]
+tlm_layer=gipfelname & (tlm_type=Huegel | tlm_type=Felskopf) [0x2801 resolution 24]
+# Paesse mit Name und Hoehe (wie Gipfel, Nutzerwunsch): Strassenpaesse eine Stufe frueher als Fusspaesse (Zeichenerklaerung: Paesse in
+# vier Groessen, kursiv; kursiv kann das Geraet nicht)
+tlm_layer=gipfelname & tlm_type=Strassenpass [0x2801 resolution 21]
+tlm_layer=gipfelname & tlm_type=Pass [0x2801 resolution 22]
+# Gletschernamen (GELAENDENAME «Gletscher»): 0x1f00 (grosse Schrift wie V17, ohne TYP-Eintrag); als 0x6600 zeigte das Edge sie nicht (die am
+# 2026-12-01 sichtbaren Gletschernamen stammen nach ihrer Schreibweise aus der parallel eingeschalteten Garmin TopoActive)
+tlm_layer=gelaende & tlm_type=Gletscher [0x1f00 resolution 22]
 tlm_layer=flur [0x6600 resolution 22]
 tlm_layer=gelaende [0x6600 resolution 22]
 # Gebiets-, Landschafts- und Grossregionsnamen: nur Namen (Grossregion nur in den groben Stufen)

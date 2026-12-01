@@ -157,27 +157,42 @@ def render(osm, typ_path, out, variant="edge", mpp=9.6, box=None, labels=False, 
                 im = Image.fromarray(arr); dr = ImageDraw.Draw(im)
     # --- Punkte
     fs = {"SmallFont": 9, "NormalFont": 11, "LargeFont": 14}
+    def px_of(t, d):
+        """Schrift in px: aus der TYP-Datei (FontStyle) oder, wo die TYP-Datei keine Schrift setzt, die am Edge 1040 beobachtete
+        Garmin-Grösse (Testkarte TEST Beschriftung 2026-12-01: Stadttypen 0x0100-0x0800 gross, ab 0x0900 kleiner; 0x1e00/0x1f00 etwa
+        wie grosse Ortsnamen, 0x2801 klein; Pixelwerte geschaetzt)"""
+        n = int(t, 16)
+        if n == 0x2801: return 10   # TYP sagt LargeFont, das Edge schrieb V12 aber klein (dunkelblau)
+        if d is not None and d.get("FontStyle") in fs:
+            return fs[d["FontStyle"]]
+        if 0x0100 <= n <= 0x08ff: return 13
+        if 0x0900 <= n <= 0x11ff: return 10
+        if n in (0x1e00, 0x1f00): return 13
+        return 0
     placed = []   # belegte Beschriftungsflaechen (einfache Kollisionsvermeidung wie im Geraet)
     # grosse Schrift zuerst, damit sie nicht von kleinen verdraengt wird
-    pts.sort(key=lambda p: -fs.get(typ["point"].get(p[0], {}).get("FontStyle"), 0))
+    pts.sort(key=lambda p: -px_of(p[0], typ["point"].get(p[0])))
     for t, x, y, tags in pts:
         d = typ["point"].get(t)
+        if d is None and px_of(t, None):
+            d = {"w": 2, "h": 2, "nur_text": True}   # ohne TYP-Eintrag: das Geraet zeichnet seine eigene Darstellung, hier nur der Text
         if d is None: print("kein TYP fuer Punkt", t, file=sys.stderr); continue
         px, py = (x - x0) / mpp, (y1 - y) / mpp
         if not (0 <= px < W and 0 <= py < H): continue
-        tl = tile_array(d)
-        if tl[..., 3].any() and d["w"] > 2 or (d["w"] <= 2 and tl[..., 3].any()):
-            pil = Image.fromarray(tl, "RGBA"); im.paste(pil, (int(px - d["w"] / 2), int(py - d["h"] / 2)), pil)
+        if not d.get("nur_text"):
+            tl = tile_array(d)
+            if tl[..., 3].any() and d["w"] > 2 or (d["w"] <= 2 and tl[..., 3].any()):
+                pil = Image.fromarray(tl, "RGBA"); im.paste(pil, (int(px - d["w"] / 2), int(py - d["h"] / 2)), pil)
         nm = tags.get("name")
-        if nm and d.get("FontStyle") in fs and (labels or t in ("0x6616", "0x6615")):
-            col = typ_read._hex(d.get("DayCustomColor", "#000000"))
+        sz = px_of(t, d)
+        if nm and sz and (labels or t in ("0x6616", "0x6615")):
+            col = (20, 40, 110) if t == "0x2801" else typ_read._hex(d.get("DayCustomColor", "#000000"))   # 0x2801 am Edge dunkelblau
             dr = ImageDraw.Draw(im)
-            bb = dr.textbbox((px + d["w"] / 2 + 2, py - 5), nm, font=font(fs[d["FontStyle"]]))
+            bb = dr.textbbox((px + d["w"] / 2 + 2, py - 5), nm, font=font(sz))
             if any(not (bb[2] < r[0] or bb[0] > r[2] or bb[3] < r[1] or bb[1] > r[3]) for r in placed):
                 continue
             placed.append(bb)
-            dr.text((px + d["w"] / 2 + 2, py - 5), nm.title() if nm.isupper() else nm, fill=col, font=font(fs[d["FontStyle"]]),
-                                              stroke_width=1, stroke_fill=(255, 255, 255))
+            dr.text((px + d["w"] / 2 + 2, py - 5), nm, fill=col, font=font(sz), stroke_width=1, stroke_fill=(255, 255, 255))
     im.save(out)
     print("ok", out, f"{W}x{H}", "res", res, len(polys), "Flaechen", len(lines), "Linien", len(pts), "Punkte")
 
